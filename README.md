@@ -12,7 +12,19 @@ Ziwei Core 是一款支持 6000 年超长时空跨度（约 $-1000$ 至 $5000$�
 
 本项目使用[bazi_core(dart)](https://github.com/RedSC1/bazi_core)计算节气四柱、获取农历时间，[sxwnl_spa_dart](https://github.com/RedSC1/sxwnl_spa_dart)计算节气、真太阳时等。排盘时间经测试可以支持公元前约1000年到公元5000年，更早以及更远的时间理论上也可以计算，但是精度无法保证，具体精度受到[sxwnl_spa_dart](https://github.com/RedSC1/sxwnl_spa_dart) v0.10.0 及以上版本的限制。
 
-当前发布版本依赖 `sxwnl_spa_dart ^0.18.5` 与 `bazi_core ^0.6.7`，已对齐 `LunarDate` 的天文纪年、公元前古历与公元后历史改历归年修复，并同步底层八字反查能力与时辰边界修复；如需展示传统纪年，可通过底层 `historicalYear` / `bceYear` 等辅助字段处理。
+### 安装与升级
+
+```yaml
+dependencies:
+  ziwei_core: ^0.14.0
+```
+
+`0.14.0` 沿用 `0.13.x` 的排盘 API。如果项目也直接依赖以下包，请同步调整版本约束：
+
+- `bazi_core: ^0.7.0`
+- `sxwnl_spa_dart: ">=1.0.2 <1.1.0"`
+
+`LunarDate` 使用天文纪年。展示传统纪年时，可使用 `historicalYear` 或 `bceYear`。
 
 ## ⚠️ 历法范围警告
 

@@ -10,7 +10,19 @@ Ziwei Core is a configuration-driven Ziwei Doushu (Purple Star Astrology) plotti
 
 This project relies on [bazi_core(dart)](https://github.com/RedSC1/bazi_core) to calculate solar terms, four pillars, and fetch lunar times, and [sxwnl_spa_dart](https://github.com/RedSC1/sxwnl_spa_dart) to calculate solar terms and Apparent Solar Time. The calculation engine has been verified to support from roughly 1000 BC to 5000 AD. Earlier/later times can theoretically be calculated, but precision may vary, limited by [sxwnl_spa_dart](https://github.com/RedSC1/sxwnl_spa_dart).
 
-The current published release targets `sxwnl_spa_dart ^0.18.4` and `bazi_core ^0.6.5`, aligning with the `LunarDate` astronomical-year, BCE ancient-calendar, and CE historical-reform year-matching fixes; if you need historical/BCE display values, use the lower-level `historicalYear` / `bceYear` helpers.
+### Installation and upgrades
+
+```yaml
+dependencies:
+  ziwei_core: ^0.14.0
+```
+
+Version `0.14.0` keeps the chart API from `0.13.x`. If your project also depends directly on either package below, update its constraint at the same time.
+
+- `bazi_core: ^0.7.0`
+- `sxwnl_spa_dart: ">=1.0.2 <1.1.0"`
+
+`LunarDate` uses astronomical year numbering. Use `historicalYear` or `bceYear` for historical dates.
 
 ## ⚠️ Calendar Scope Warning
 
