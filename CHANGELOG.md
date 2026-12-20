@@ -1,3 +1,8 @@
+## 1.3.1
+
+- 修复民用排盘时间反解至 UT1，以及流日、流时步进与反查中的时间尺度不一致。
+- 同步 `ephemeris_lite` 1.3.1 和新版 JS 对拍，项目原创代码采用 Apache-2.0，第三方许可不变。
+
 ## 1.1.0
 
 - 增加 `ZiweiChart.fromSolarDay()` 与 `ZiweiChart.fromLunarDay()`，要求显式传入出生时辰，并让农历转换与排盘共用历法及时区选项。

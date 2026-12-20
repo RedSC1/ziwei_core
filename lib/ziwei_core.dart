@@ -1,4 +1,4 @@
-/// Pure Dart Ziwei engine, ported from ziwei-lite. MPL-2.0.
+/// Pure Dart Ziwei engine, ported from ziwei-lite. Apache-2.0.
 library;
 
 import 'dart:convert';

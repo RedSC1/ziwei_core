@@ -69,14 +69,7 @@ class ZiweiReverseCandidate {
 }
 
 ZiweiFlowTarget _targetFromVirtual(CalendarDate v, ZiweiOptions o) {
-  final virtualJd = _jd(v);
-  final jd = switch (o.clockMode) {
-    ZiweiClockMode.civil => virtualJd - o.utcOffsetMinutes / 1440,
-    ZiweiClockMode.meanSolar => virtualJd - o.longitudeDeg! / 360,
-    ZiweiClockMode.trueSolar =>
-      localApparentToMeanSolarTime(virtualJd, o.longitudeDeg!) -
-          o.longitudeDeg! / 360,
-  };
+  final jd = chartTimeToUt1(v, o);
   return ZiweiFlowTarget(
     jd,
     resolveZiweiChartTime(

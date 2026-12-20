@@ -329,7 +329,7 @@ List<int> flattenZiweiAnchors(ZiweiAnchors anchors) => List.unmodifiable([
 double chartTimeToUt1(CalendarDate v, ZiweiOptions o) {
   final jd = _jd(v);
   return switch (o.clockMode) {
-    ZiweiClockMode.civil => jd - o.utcOffsetMinutes / 1440,
+    ZiweiClockMode.civil => utcToUt1(jd - o.utcOffsetMinutes / 1440),
     ZiweiClockMode.meanSolar => jd - o.longitudeDeg! / 360,
     ZiweiClockMode.trueSolar =>
       localApparentToMeanSolarTime(jd, o.longitudeDeg!) - o.longitudeDeg! / 360,

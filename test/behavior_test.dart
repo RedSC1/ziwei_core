@@ -15,6 +15,35 @@ ZonedTime time(int y, [int m = 1, int d = 1, int h = 12, int minute = 0]) =>
     );
 void main() {
   final defaultOptions = ZiweiOptions(gender: ZiweiGender.male);
+  test('civil chart inversion and flow steps preserve physical UT1', () {
+    for (final offset in [480, -300]) {
+      final o = ZiweiOptions(
+        gender: ZiweiGender.male,
+        ratHourMode: RatHourMode.currentDay,
+        calendarOptions: CalendarOptions(utcOffsetMinutes: offset.toDouble()),
+      );
+      const clock = CalendarDate(year: 2000, month: 1, day: 1, hour: 23);
+      double physical(CalendarDate v) => ZonedTime(
+        year: v.year,
+        month: v.month,
+        day: v.day,
+        hour: v.hour,
+        minute: v.minute,
+        second: v.second,
+        offsetMinutes: offset,
+      ).toJulianTime().jdUT1;
+      expect(chartTimeToUt1(clock, o), physical(clock));
+      final target = ZiweiFlowTarget(physical(clock), clock);
+      for (final direction in [-1, 1]) {
+        for (final next in [
+          stepZiweiFlowHourTarget(target, o.ratHourMode, direction, options: o),
+          stepZiweiFlowDayTarget(target, direction, options: o),
+        ]) {
+          expect(next.jdUT1, physical(next.chartTime));
+        }
+      }
+    }
+  });
   ZiweiChart natal([ZiweiOptions? o]) =>
       ZiweiChart.fromZonedTime(time(2000), o ?? defaultOptions);
 

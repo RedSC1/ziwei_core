@@ -12,7 +12,7 @@ The previous release used `sxwnl_spa_dart`, whose primary goal is compatibility 
 
 Natal-chart civil dates follow the core range of astronomical years −6000 through 10000, where year 0 is 1 BCE. This is a supported computation interval, not a claim of uniform accuracy across every epoch; historical-calendar and ΔT limitations follow the `ephemeris_lite` documentation. Casting charts without a birth date are independent of this civil-date range.
 
-Current stable version: `1.1.0`.
+Current stable version: `1.3.1`.
 
 `ZiweiClockMode.civil` is now the default. Legacy chart constructors enabled apparent solar time by default; preserving that behavior requires `ZiweiClockMode.trueSolar` and an explicit longitude.
 
@@ -20,7 +20,7 @@ Current stable version: `1.1.0`.
 
 ```yaml
 dependencies:
-  ziwei_core: ^1.1.0
+  ziwei_core: ^1.3.1
 ```
 
 Run `dart pub get`, or `flutter pub get` in a Flutter project.
@@ -64,4 +64,4 @@ comparison tools but may disagree at calendar and time boundaries.
 
 Run `dart analyze`, `dart test`, and `dart run example/advanced.dart`. `tool/portable_check.dart` also compiles to JavaScript for cross-runtime verification. See [migration scope](https://github.com/RedSC1/ziwei_core/blob/main/doc/migration.md), [API mapping](https://github.com/RedSC1/ziwei_core/blob/main/doc/api-map.md), and [testing](https://github.com/RedSC1/ziwei_core/blob/main/doc/testing.md).
 
-This rewrite follows the MPL-2.0 license of `ziwei-lite`. Previously released 0.13.0 code retains its original MIT license.
+Project-owned code is licensed under Apache-2.0 as of 1.3.1, aligned with `ziwei-lite`. Earlier releases retain their original licenses; the independent ephemeris dependency retains its own third-party notices.
