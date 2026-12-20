@@ -51,7 +51,7 @@ class StarLocator {
     return locateByRule(rule, ctx);
   }
 
-  /// 🔥直接根据规则对象计算 (用于流曜等动态规则)
+  /// 缺少规则输入或查表未命中时返回 null。负数（包括 -1）仍是合法偏移。
   static int? locateByRule(StarRule rule, RuleContext ctx) {
     try {
       if (rule is PipelineRule) {
@@ -203,15 +203,14 @@ class StarLocator {
 
   // === 内部算法实现 ===
 
-  static int _handleAnchorOffset(AnchorOffsetRule rule, RuleContext ctx) {
+  static int? _handleAnchorOffset(AnchorOffsetRule rule, RuleContext ctx) {
     // 1. 解析真实的 Key (e.g. "month" -> "effective_month")
     final realKey = _resolveKey(rule.anchorKey, rule.boundary);
 
     // 2. 从 Context 取值 (必须是 int)
     final anchorVal = ctx[realKey];
-    if (anchorVal == null || anchorVal is! int) {
-      // 允许 null，表示该规则在此 Context 下无效
-      return -1;
+    if (anchorVal is! int) {
+      return null;
     }
 
     // 3. 计算方向乘数
@@ -243,13 +242,13 @@ class StarLocator {
     return ZiweiConsts.fixIndex(rawIndex);
   }
 
-  static int _handleLookup(LookupRule rule, RuleContext ctx) {
+  static int? _handleLookup(LookupRule rule, RuleContext ctx) {
     // Lookup 通常用 String (e.g. "jia"), 但也可能用 int (e.g. hour index)
     final realKey = _resolveKey(rule.anchorKey, rule.boundary);
 
     final lookupKey = ctx[realKey];
     if (lookupKey == null) {
-      return -1;
+      return null;
     }
 
     // Normalize key to string for lookup
@@ -265,10 +264,10 @@ class StarLocator {
       // 计算: base + (offset * direction)
       return ZiweiConsts.fixIndex(baseIndex + (rule.offset * dirMult));
     }
-    return -1;
+    return null;
   }
 
-  static int _handleLookupShift(LookupShiftRule rule, RuleContext ctx) {
+  static int? _handleLookupShift(LookupShiftRule rule, RuleContext ctx) {
     // 1. 查表键
     final realLookupKey = _resolveKey(rule.anchorKey, rule.boundary);
     final lookupKey = ctx[realLookupKey]; // e.g. "jia" (String)
@@ -277,15 +276,15 @@ class StarLocator {
     final realShiftKey = _resolveKey(rule.shiftAnchorKey, rule.boundary);
     final shiftVal = ctx[realShiftKey]; // e.g. hour index (int)
 
-    if (lookupKey == null || shiftVal == null || shiftVal is! int) {
-      return -1;
+    if (lookupKey == null || shiftVal is! int) {
+      return null;
     }
 
     final keyStr = lookupKey.toString();
 
     // 3. 查表得起点
     if (!rule.table.containsKey(keyStr)) {
-      return -1;
+      return null;
     }
     int startIndex = rule.table[keyStr]!;
 
