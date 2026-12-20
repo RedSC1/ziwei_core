@@ -341,6 +341,12 @@ class ZiweiEngine {
     // 核心思想：构建一个“谎言 Context”，把 limit 的干支伪装成 year_stem
     if (plate.ruleset.flowDefinitions.isEmpty) return;
 
+    // 本命星未安放时，不能把 indexWhere 的 -1 当成有效的宫位偏移。
+    int? anchorIndex(String key) {
+      final index = plate.palaces.indexWhere((p) => p.hasStar(key));
+      return index < 0 ? null : index;
+    }
+
     final flowContextData = {
       // === 伪装时间 (Time Masquerade) ===
       // 对于流曜来说，当前的 limit 就是它的"本命年"
@@ -357,8 +363,8 @@ class ZiweiEngine {
 
       // 保留原盘的一些锚点 (如紫微、天府、命宫)，万一有流曜依赖它们 (e.g. 某些派别的流年规则)
       // Plate 对象不直接存储紫微/天府的索引，需要去宫位里反查
-      "ziwei": plate.palaces.indexWhere((p) => p.hasStar("ziwei")),
-      "tianfu": plate.palaces.indexWhere((p) => p.hasStar("tianfu")),
+      "ziwei": anchorIndex("ziwei"),
+      "tianfu": anchorIndex("tianfu"),
       "ming": plate.originMingIndex,
       "body": plate.bodyPalaceIndex,
       // 传递 Gender，供 gender_shun_ni 使用

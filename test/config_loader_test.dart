@@ -39,8 +39,21 @@ void main() {
       // This is a deep merge operation now.
       expect(customRules.siHuaRules.containsKey(TianGan.yi), true);
 
-      // Verify other unchanged components (stars, calendarOptions) are structurally identical
-      expect(customRules.stars, base.stars);
+      // Overrides copy each star so mutable chart data stays isolated.
+      expect(customRules.stars, hasLength(base.stars.length));
+      for (final (i, source) in base.stars.indexed) {
+        final copy = customRules.stars[i];
+        expect(copy, isNot(same(source)));
+        expect(copy.key, source.key);
+        expect(copy.type, source.type);
+        expect(copy.rule, source.rule);
+        expect(copy.brightnessTable, source.brightnessTable);
+        expect(copy.brightnessTable, isNot(same(source.brightnessTable)));
+        expect(copy.siHuaBuff, source.siHuaBuff);
+        expect(copy.siHuaBuff, isNot(same(source.siHuaBuff)));
+        expect(copy.selfSiHua, source.selfSiHua);
+        expect(copy.centripetalSiHua, source.centripetalSiHua);
+      }
       expect(customRules.calendarOptions, base.calendarOptions);
     });
 
