@@ -2,11 +2,33 @@
 import { pathToFileURL } from 'node:url';
 import { resolve } from 'node:path';
 import { writeFileSync } from 'node:fs';
+import assert from 'node:assert/strict';
 const root = resolve(process.argv[2]);
 const rules = await import(pathToFileURL(resolve(root,'packages/ziwei/dist/generated/default-rules.js')));
 const api = await import(pathToFileURL(resolve(root,'packages/ziwei/dist/index.js')));
 const literal = value => typeof value === 'string' ? JSON.stringify(value).replaceAll('$','\\$') : Array.isArray(value) ? `[${value.map(literal).join(',')}]` : value && typeof value === 'object' ? `{${Object.entries(value).map(([k,v])=>`${literal(k)}:${literal(v)}`).join(',')}}` : String(value);
-writeFileSync('lib/src/generated/rules.dart','// Generated from ziwei-lite; see tool/import_js_rules.mjs.\nconst bundledRules = '+literal(rules)+';\n');
+const { GENERATED_STARS: stars, GENERATED_NATAL_STAR_COUNT: natalCount, ...tables } = rules;
+const header = '// Generated from ziwei-lite; see tool/import_js_rules.mjs.\n';
+// Identical rules share a Dart constant once the redundant inner star ID is
+// removed. Keep the star ID on the outer row, including for flow placements.
+for (const key of ['GENERATED_PLACEMENT_VARIANTS', 'GENERATED_FLOW_PLACEMENT_VARIANTS']) {
+  tables[key] = rules[key].map(row => {
+    const options = {};
+    for (const [name, placement] of Object.entries(row.options)) {
+      const {starId, positions, ...metadata} = placement;
+      const encoded = positions.map(p => String.fromCharCode(65 + p)).join('');
+      assert.match(encoded, /^[A-L]+$/);
+      assert.deepEqual({...metadata, starId: row.starId,
+        positions: Array.from(encoded, c => c.charCodeAt(0) - 65)}, placement);
+      options[name] = {...metadata, positions: encoded};
+    }
+    return {...row, options};
+  });
+}
+writeFileSync('lib/src/generated/stars.dart', header +
+  'const bundledNatalCount = ' + natalCount + ';\nconst bundledStars = ' + literal(stars) + ';\n');
+writeFileSync('lib/src/generated/rules.dart', header + 'const bundledRules = ' + literal(tables) + ';\n');
+if (process.argv.includes('--tables-only')) process.exit(0);
 const cases=[];
 for(let i=0;i<360;i++) {
  const input={yearGanIndex:i%10,yearZhiIndex:i%12,month:1+i%12,day:1+i%30,hourZhiIndex:(i*7)%12};
