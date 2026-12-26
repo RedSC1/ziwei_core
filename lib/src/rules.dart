@@ -91,11 +91,11 @@ class StarInfo {
 }
 
 final List<StarInfo> starCatalogDefault = List.unmodifiable(
-  (bundledRules['GENERATED_STARS'] as List).map(
+  (bundledStars as List).map(
     (s) => StarInfo(s['id'], s['key'], s['category'], s['natal']),
   ),
 );
-final int natalStarCount = bundledRules['GENERATED_NATAL_STAR_COUNT'] as int;
+final int natalStarCount = bundledNatalCount;
 int get starCount => starCatalogDefault.length;
 StarInfo getStar(int id) =>
     starCatalogDefault[_checked(id, 0, starCount - 1, 'starId')];
@@ -124,6 +124,20 @@ class ZiweiCompiledPlacement {
         positions.any((p) => p < 0 || p > 11)) {
       throw ArgumentError('invalid placement table');
     }
+  }
+  // Only generated tables use A..L for palace indices. External JSON keeps
+  // its original integer-array schema and validation.
+  factory ZiweiCompiledPlacement._bundled(int id, Map value) {
+    final encoded = value['positions'] as String;
+    return ZiweiCompiledPlacement(
+      inputs: (value['inputs'] as List).cast<String>(),
+      shape: (value['shape'] as List).cast<int>(),
+      positions: List.generate(
+        encoded.length,
+        (i) => encoded.codeUnitAt(i) - 65,
+      ),
+      starId: id,
+    );
   }
   factory ZiweiCompiledPlacement.fromJson(Map value, {int? starId}) {
     _checkKeys(value, ['inputs', 'shape', 'positions', 'starId'], 'placement');
@@ -405,7 +419,8 @@ SelectedZiweiRules selectZiweiRules(ZiweiRuleSelection s) {
   known(s.sihua, _stemKeys);
   Map<int, ZiweiCompiledPlacement> placements(List variants, bool natal) => {
     for (final v in variants)
-      v['starId'] as int: ZiweiCompiledPlacement.fromJson(
+      v['starId'] as int: ZiweiCompiledPlacement._bundled(
+        v['starId'],
         _option(
           v['options'],
           natal && _longevity.contains(v['starKey'])
@@ -750,7 +765,7 @@ class ZiweiConfigLoader {
         if (option == null) continue;
         final value = _option(v['options'], option, key);
         result[key] = category.contains('PLACEMENT')
-            ? ZiweiCompiledPlacement.fromJson(value).toJson()
+            ? ZiweiCompiledPlacement._bundled(v['starId'], value).toJson()
             : value;
       }
       return result;

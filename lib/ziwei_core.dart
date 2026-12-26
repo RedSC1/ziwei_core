@@ -5,6 +5,7 @@ import 'dart:convert';
 import 'dart:math' as math;
 import 'package:ephemeris_lite/ephemeris_lite.dart';
 import 'src/generated/rules.dart';
+import 'src/generated/stars.dart';
 export 'package:ephemeris_lite/ephemeris_lite.dart'
     show
         Accuracy,

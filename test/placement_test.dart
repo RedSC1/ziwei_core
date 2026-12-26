@@ -4,6 +4,21 @@ import 'package:test/test.dart';
 import 'package:ziwei_core/ziwei_core.dart';
 
 void main() {
+  test('shared placement tables preserve IDs and public integer arrays', () {
+    final rules = selectZiweiRules(ZiweiRuleSelection());
+    final placements = [...rules.natalPlacements, ...rules.flowPlacements];
+    expect(
+      placements.map((p) => p.starId),
+      unorderedEquals(starCatalogDefault.map((s) => s.id)),
+    );
+    for (final p in placements) {
+      expect(getStar(p.starId).natal, p.starId < natalStarCount);
+      final json = p.toJson();
+      expect(json['positions'], isA<List<int>>());
+      expect(ZiweiCompiledPlacement.fromJson(json).positions, p.positions);
+    }
+  });
+
   final cases =
       jsonDecode(File('test/fixtures/placement-js.json').readAsStringSync())
           as List;
