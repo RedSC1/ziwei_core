@@ -1,0 +1,35 @@
+name: Dart CI
+
+on:
+  pull_request:
+  push:
+    tags: ['v*']
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    name: ${{ github.event_name == 'pull_request' && 'PR checks' || 'Tag checks' }}
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          persist-credentials: false
+      - uses: dart-lang/setup-dart@v1
+      - name: Resolve dependencies
+        run: bash .github/resolve-dependencies.sh
+      - run: dart format --output=none --set-exit-if-changed lib test example tool
+      - run: dart analyze
+      - run: dart test
+
+      - name: Check Web compatibility and examples
+        if: github.event_name == 'push'
+        run: |
+          dart compile js tool/portable_check.dart -o /tmp/web-check.js
+          node /tmp/web-check.js
+      - name: Validate release package
+        if: github.event_name == 'push'
+        run: |
+          test "$GITHUB_REF_NAME" = "v$(awk '$1 == "version:" {print $2}' pubspec.yaml)"
+          dart pub publish --dry-run
